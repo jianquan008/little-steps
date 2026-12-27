@@ -1,0 +1,9 @@
+# 下载的原始录音缓存（运行 make_audio.py 时会重新下载）
+.audio-cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

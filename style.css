@@ -1,0 +1,83 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: linear-gradient(180deg, #e8f6ff, #fff7e0) fixed;
+  min-height: 100vh;
+  color: #333; user-select: none; -webkit-user-select: none;
+}
+#app { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100%; }
+h1 { text-align: center; font-size: 2rem; margin: 8px 0; }
+.sub { text-align: center; color: #888; margin-bottom: 16px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.pill { background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 1.1rem; box-shadow: 0 2px 6px #0001; }
+.btn {
+  border: none; border-radius: 20px; font-size: 1.3rem; padding: 14px 20px;
+  background: #fff; box-shadow: 0 4px 0 #0002; cursor: pointer; font-family: inherit;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0002; }
+.btn.primary { background: #4c9aff; color: #fff; }
+.subjects { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.subject { padding: 36px 12px; font-size: 2rem; text-align: center; border-radius: 28px; cursor: pointer; box-shadow: 0 6px 0 #0002; }
+.subject small { display: block; font-size: 1rem; margin-top: 8px; opacity: .8; }
+.subject.cn { background: #ffd6d6; }
+.subject.math { background: #d6ecff; }
+.levels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.level { background: #fff; border-radius: 20px; padding: 18px 12px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 #0002; }
+.level .ic { font-size: 2.2rem; }
+.level .nm { font-size: 1.2rem; margin: 6px 0; }
+.stars { font-size: 1.3rem; letter-spacing: 2px; }
+.progress { height: 12px; background: #fff; border-radius: 99px; overflow: hidden; flex: 1; margin: 0 12px; }
+.progress div { height: 100%; background: #ffb400; transition: width .3s; }
+.card { background: #fff; border-radius: 28px; padding: 20px; text-align: center; box-shadow: 0 6px 0 #0002; margin-bottom: 16px; }
+.prompt { font-size: 1.5rem; margin-bottom: 8px; }
+.visual { font-size: 2.6rem; line-height: 1.4; min-height: 80px; word-break: break-all; }
+.visual.big { font-size: 5rem; }
+.visual.py { font-size: 3rem; font-family: Arial, "PingFang SC", sans-serif; }
+.visual svg { width: 130px; height: 130px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opt { font-size: 2.2rem; padding: 22px 8px; border-radius: 22px; background: #fff; border: 4px solid #e3e3e3; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 #0002; }
+.opt.right { background: #c8f7c5; border-color: #4caf50; }
+.opt.wrong { background: #ffd3d3; border-color: #f44336; animation: shake .3s; }
+.opt:disabled { cursor: default; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.msg { text-align: center; font-size: 1.4rem; min-height: 3rem; margin: 12px 0; }
+.result { text-align: center; padding-top: 24px; }
+.result .big { font-size: 4rem; }
+.result .row { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+.reset { text-align: center; margin-top: 32px; }
+.reset a { color: #aaa; font-size: .9rem; cursor: pointer; text-decoration: underline; }
+
+.chart-entry { display: block; width: 100%; margin-bottom: 16px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.tab { flex: 1; border: none; border-radius: 16px; padding: 12px 4px; font-size: 1.2rem; background: #fff; box-shadow: 0 3px 0 #0002; font-family: inherit; cursor: pointer; }
+.tab.on { background: #ff8a65; color: #fff; }
+.chart { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cell { font-size: 1.9rem; padding: 16px 0; border: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #0002; font-family: Arial, sans-serif; cursor: pointer; }
+.cell:active { transform: translateY(3px); box-shadow: 0 1px 0 #0002; background: #fff3c4; }
+.tab { font-size: 1.05rem; }
+.visual.steps { font-size: 2rem; font-family: Arial, "PingFang SC", sans-serif; line-height: 1.6; }
+.lesson { margin: 18px 0 8px; color: #666; }
+.wcell { font-family: "KaiTi", "STKaiti", "PingFang SC", serif; }
+.count { color: #ff8a65; font-size: 1.6rem; font-family: Arial, sans-serif; }
+.tone-row { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.tone-base { border: none; border-radius: 16px; background: #ffe0b2; font-size: 1.3rem; font-family: Arial, sans-serif; box-shadow: 0 4px 0 #0002; cursor: pointer; }
+.tone-row .cell { font-size: 1.6rem; padding: 12px 0; }
+
+/* 十格图 */
+.pic { margin: 6px 0 10px; }
+.tf { display: inline-grid; grid-template-columns: repeat(5, 26px); gap: 5px; padding: 7px; margin: 4px 6px;
+  border: 3px solid #90a4ae; border-radius: 10px; background: #fafafa; vertical-align: middle; }
+.tf i { width: 26px; height: 26px; border-radius: 50%; background: #e8e8e8; position: relative; }
+.tf i.r { background: #ef5350; }
+.tf i.b { background: #42a5f5; }
+.tf i.m { background: #42a5f5; box-shadow: 0 0 0 3px #ffca28; }
+.tf i.x { background: #ef9a9a; }
+.tf i.x::after { content: '✕'; position: absolute; inset: 0; color: #333; font-size: 20px; line-height: 26px; text-align: center; font-style: normal; }
+.pic .cap { font-size: 1.1rem; color: #555; margin-top: 6px; }
+/* 未解锁的关卡 */
+.level.locked { background: #eee; color: #999; box-shadow: none; }
+.level.locked .stars { font-size: .85rem; letter-spacing: 0; }
+.shake { animation: shake .3s; }
+/* 识字表、拼音表：上面的显示框固定在顶部，往下翻时一直看得到 */
+.card.sticky { position: sticky; top: 0; z-index: 10; margin-bottom: 12px; }
