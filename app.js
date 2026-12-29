@@ -539,8 +539,7 @@
   }
 
   // ---------- 关卡 ----------
-  // 每个单元里的关卡按顺序学：上一关拿到 UNLOCK_STARS 颗星，才能打开下一关。单元之间互不影响。
-  const UNLOCK_STARS = 2;
+  // 关卡按单元分组，只是推荐的学习顺序，全部可以直接玩，没有锁。
   const SUBJECTS = {
     cn: {
       name: '语文', icon: '📖',
@@ -594,17 +593,6 @@
     }
   };
   const allLevels = key => SUBJECTS[key].units.reduce((a, u) => a.concat(u.levels), []);
-  const UNLOCK_KEY = 'stu_unlock_all';
-  const unlockAll = () => localStorage.getItem(UNLOCK_KEY) === '1';
-  function isUnlocked(key, levelId) {
-    if (unlockAll()) return true;
-    const p = loadProgress();
-    for (const u of SUBJECTS[key].units) {
-      const i = u.levels.findIndex(l => l.id === levelId);
-      if (i >= 0) return i === 0 || (p[u.levels[i - 1].id] || 0) >= UNLOCK_STARS;
-    }
-    return false;
-  }
 
   function buildQuestions(level) {
     const used = new Set();
@@ -664,22 +652,18 @@
         <span class="pill">⭐ ${totalStars()}</span>
       </div>
       <h1>${sub.icon} ${sub.name}</h1>
-      <div class="sub">每关 ${QUESTIONS_PER_LEVEL} 题，拿到 ${UNLOCK_STARS} 颗星打开下一关</div>
+      <div class="sub">每关 ${QUESTIONS_PER_LEVEL} 题，答对越多星星越多</div>
       ${key === 'cn' ? '<button class="btn primary chart-entry" data-act="chart">📋 拼音表（点一点，听读音）</button><button class="btn primary chart-entry" data-act="words">📚 识字表（一年级上册）</button>' : ''}
       ${sub.units.map(u => `
         <h3 class="lesson">${u.name}</h3>
         <div class="levels">
-          ${u.levels.map(l => {
-            const open = isUnlocked(key, l.id);
-            return `
-            <div class="level ${open ? '' : 'locked'}" data-level="${l.id}" data-subject="${key}">
-              <div class="ic">${open ? l.icon : '🔒'}</div>
+          ${u.levels.map(l => `
+            <div class="level" data-level="${l.id}" data-subject="${key}">
+              <div class="ic">${l.icon}</div>
               <div class="nm">${l.name}</div>
-              <div class="stars">${open ? starsText(p[l.id] || 0) : '上一关 ' + UNLOCK_STARS + ' 星解锁'}</div>
-            </div>`;
-          }).join('')}
-        </div>`).join('')}
-      <div class="reset"><a data-act="unlock">${unlockAll() ? '家长：恢复按顺序解锁' : '家长：解锁全部关卡'}</a></div>`;
+              <div class="stars">${starsText(p[l.id] || 0)}</div>
+            </div>`).join('')}
+        </div>`).join('')}`;
   }
 
   // 声调表：每行一个韵母，点左边的韵母按钮依次读四个声调
@@ -812,12 +796,8 @@
     const units = SUBJECTS[game.subjectKey].units;
     const unit = units.find(u => u.levels.indexOf(game.level) >= 0);
     const nextLv = unit.levels[unit.levels.indexOf(game.level) + 1];
-    const wasOpen = nextLv && isUnlocked(game.subjectKey, nextLv.id);
     saveStars(game.level.id, stars);
-    const nowOpen = nextLv && !wasOpen && isUnlocked(game.subjectKey, nextLv.id);
-    let text = stars === 3 ? '太厉害了！' : stars >= 1 ? '不错哦，继续加油！' : '没关系，再试一次！';
-    if (nowOpen) text += '新关卡“' + nextLv.name + '”打开啦！';
-    else if (nextLv && !wasOpen) text += '拿到' + toCn(UNLOCK_STARS) + '颗星就能打开下一关。';
+    const text = stars === 3 ? '太厉害了！' : stars >= 1 ? '不错哦，继续加油！' : '没关系，再试一次！';
     beep(stars ? [523, 659, 784, 1047] : [330, 262]);
     speak(text);
     $app.innerHTML = `
@@ -828,8 +808,8 @@
         <p style="font-size:1.4rem">答对 ${c} / ${game.qs.length} 题</p>
         <div class="row">
           <button class="btn" data-act="levels">返回关卡</button>
-          <button class="btn ${nowOpen ? '' : 'primary'}" data-act="again">再来一次</button>
-          ${nextLv && isUnlocked(game.subjectKey, nextLv.id) ? `<button class="btn ${nowOpen ? 'primary' : ''}" data-act="nextlevel">下一关 ➡</button>` : ''}
+          <button class="btn" data-act="again">再来一次</button>
+          ${nextLv ? `<button class="btn primary" data-act="nextlevel">下一关 ➡</button>` : ''}
         </div>
       </div>`;
   }
@@ -868,13 +848,7 @@
       return speak(t.dataset.ch, audioKey(t.dataset.py));
     }
     if (t.classList.contains('opt')) return onAnswer(t);
-    if (t.dataset.level) {
-      if (!isUnlocked(t.dataset.subject, t.dataset.level)) {
-        t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
-        return tts('先把上一关拿到' + toCn(UNLOCK_STARS) + '颗星，就能打开这一关啦');
-      }
-      return startLevel(t.dataset.subject, t.dataset.level);
-    }
+    if (t.dataset.level) return startLevel(t.dataset.subject, t.dataset.level);
     if (t.dataset.act === undefined && t.dataset.subject) return renderLevels(t.dataset.subject);
     switch (t.dataset.act) {
       case 'next': if ('speechSynthesis' in window) speechSynthesis.cancel(); return nextQuestion();
@@ -890,15 +864,10 @@
         const u = SUBJECTS[game.subjectKey].units.find(x => x.levels.indexOf(game.level) >= 0);
         return startLevel(game.subjectKey, u.levels[u.levels.indexOf(game.level) + 1].id);
       }
-      case 'unlock': {
-        const key = document.querySelector('.level') && document.querySelector('.level').dataset.subject;
-        if (unlockAll()) localStorage.removeItem(UNLOCK_KEY);
-        else if (confirm('解锁全部关卡？孩子可以不按顺序做题。')) localStorage.setItem(UNLOCK_KEY, '1');
-        return renderLevels(key);
-      }
       case 'reset':
         if (confirm('确定清除所有星星和学习记录吗？')) {
           localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem('stu_unlock_all');
           renderHome();
         }
     }

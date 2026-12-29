@@ -75,9 +75,5 @@ h1 { text-align: center; font-size: 2rem; margin: 8px 0; }
 .tf i.x { background: #ef9a9a; }
 .tf i.x::after { content: '✕'; position: absolute; inset: 0; color: #333; font-size: 20px; line-height: 26px; text-align: center; font-style: normal; }
 .pic .cap { font-size: 1.1rem; color: #555; margin-top: 6px; }
-/* 未解锁的关卡 */
-.level.locked { background: #eee; color: #999; box-shadow: none; }
-.level.locked .stars { font-size: .85rem; letter-spacing: 0; }
-.shake { animation: shake .3s; }
 /* 识字表、拼音表：上面的显示框固定在顶部，往下翻时一直看得到 */
 .card.sticky { position: sticky; top: 0; z-index: 10; margin-bottom: 12px; }
