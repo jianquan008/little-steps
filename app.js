@@ -476,6 +476,21 @@
         visual: shapes[ans],
         options: shuffle(names), answer: ans
       };
+    },
+    // 象形字：古人照着样子画出来的字，看图猜是哪个字
+    picto(used) {
+      const avail = PICTO.filter(x => !used.has(x[0]));
+      const p = pick(avail.length ? avail : PICTO);
+      used.add(p[0]);
+      const others = shuffle(PICTO.filter(x => x[0] !== p[0])).slice(0, 3);
+      return {
+        prompt: '看图猜一猜，这是哪个字？',
+        speak: '看图猜一猜，这是哪个字？',
+        visual: '<svg viewBox="0 0 100 100" class="glyph">' + p[2] + '</svg>', visualClass: 'picto-box',
+        options: shuffle([p, ...others].map(x => x[0])), answer: p[0],
+        after: yinKey(p[0]), explain: p[1] + '。',
+        explainPic: '<div class="picto-reveal">' + p[0] + '</div>'
+      };
     }
   };
 
@@ -558,6 +573,7 @@
           { id: 'cn-pic', icon: '🖼️', name: '看图识词', gen: gens.pic2word },
           { id: 'cn-ls', icon: '👂', name: '听音选字', gen: gens.listen },
           { id: 'cn-py', icon: '✏️', name: '看拼音选字', gen: gens.pinyin2char },
+          { id: 'cn-picto', icon: '🏺', name: '象形字猜一猜', gen: gens.picto },
           { id: 'tb-wd', icon: '📕', name: '课本字：听音选字', gen: gens.tbWord },
           { id: 'tb-ch', icon: '📗', name: '课本字：看拼音选字', gen: gens.tbChar },
           { id: 'tb-py', icon: '📚', name: '课本字：看字选拼音', gen: gens.tbPy }
