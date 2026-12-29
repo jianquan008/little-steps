@@ -654,6 +654,7 @@
       <h1>${sub.icon} ${sub.name}</h1>
       <div class="sub">每关 ${QUESTIONS_PER_LEVEL} 题，答对越多星星越多</div>
       ${key === 'cn' ? '<button class="btn primary chart-entry" data-act="chart">📋 拼音表（点一点，听读音）</button><button class="btn primary chart-entry" data-act="words">📚 识字表（一年级上册）</button>' : ''}
+      ${key === 'cn' ? '<button class="btn primary chart-entry" data-act="match">🎮 识字游戏：字和拼音配对 <span class="ent-stars">' + starsText(p[MATCH_ID] || 0) + '</span></button>' : ''}
       ${sub.units.map(u => `
         <h3 class="lesson">${u.name}</h3>
         <div class="levels">
@@ -707,6 +708,96 @@
       ${TEXTBOOK.map(g => `
         <h3 class="lesson">${g[0]}</h3>
         <div class="chart">${g[1].map(c => `<button class="cell wcell" data-c="${c[0]}">${c[0]}</button>`).join('')}</div>`).join('')}`;
+  }
+
+  // ---------- 识字游戏：字和拼音配对 ----------
+  // 点一个字 -> 播放它的读音 -> 找出右边对应的拼音。配错一次扣分，全对 3 颗星。
+  const MATCH_PAIRS = 6;
+  const MATCH_ID = 'game-match';
+  let match = null;
+
+  function renderMatch() {
+    leave();
+    // 同音字（月/乐、石/十、雨/语、数/树）不同时出现，否则拼音一样没法配
+    const picks = [], seenPy = new Set();
+    for (const x of shuffle(TB_CHARS)) {
+      if (seenPy.has(x.py)) continue;
+      seenPy.add(x.py);
+      picks.push(x);
+      if (picks.length === MATCH_PAIRS) break;
+    }
+    match = { done: 0, wrong: 0, sel: null };
+    $app.innerHTML = `
+      <div class="topbar">
+        <button class="btn" data-act="levels-cn">⬅ 返回</button>
+        <span class="pill" id="m-score">0/${MATCH_PAIRS}</span>
+      </div>
+      <h1>🎮 字和拼音配对</h1>
+      <div class="sub">点一个字，听一听，再点它的拼音</div>
+      <div class="match">
+        <div class="col">${shuffle(picks).map(x => `<button class="mcard zi" data-c="${x.c}">${x.c}</button>`).join('')}</div>
+        <div class="col">${shuffle(picks).map(x => `<button class="mcard py" data-p="${x.c}">${x.py}</button>`).join('')}</div>
+      </div>
+      <div class="msg" id="msg">先点左边的字</div>`;
+    tts('点一个字，听一听，再点它的拼音');
+  }
+
+  function onMatch(t) {
+    if (!match || t.disabled) return;
+    const msg = document.getElementById('msg');
+    if (t.dataset.c) {                     // 点了左边的字：读出来
+      document.querySelectorAll('.mcard.zi').forEach(b => b.classList.remove('on'));
+      t.classList.add('on');
+      match.sel = t.dataset.c;
+      msg.textContent = '找一找它的拼音';
+      return speak('', yinKey(t.dataset.c));
+    }
+    if (!match.sel) {                      // 还没选字
+      msg.textContent = '先点左边的字';
+      return tts('先点左边的字');
+    }
+    const w = TB_CHARS.find(x => x.c === match.sel);
+    if (t.dataset.p === match.sel) {       // 配对成功
+      const z = document.querySelector('.mcard.zi[data-c="' + match.sel + '"]');
+      [z, t].forEach(b => { b.classList.add('ok'); b.classList.remove('on'); b.disabled = true; });
+      match.done++;
+      match.sel = null;
+      document.getElementById('m-score').textContent = match.done + '/' + MATCH_PAIRS;
+      beep([523, 659, 784]);
+      msg.innerHTML = '🎉 ' + w.c + '　' + w.py + '　' + w.word;
+      const v = view;
+      setTimeout(() => { if (view === v) [z, t].forEach(b => b.classList.add('gone')); }, 500);
+      if (match.done === MATCH_PAIRS) setTimeout(() => { if (view === v) matchResult(); }, 800);
+      else speak('', yinKey(w.c));
+    } else {                               // 配错了
+      match.wrong++;
+      t.classList.add('bad');
+      const v = view;
+      setTimeout(() => { if (view === v) t.classList.remove('bad'); }, 400);
+      beep([220]);
+      msg.textContent = '不对哦，再找找～';
+    }
+  }
+
+  function matchResult() {
+    leave();
+    const w = match.wrong;
+    const stars = w === 0 ? 3 : w <= 2 ? 2 : w <= 4 ? 1 : 0;
+    saveStars(MATCH_ID, stars);
+    const text = stars === 3 ? '全对！太厉害了！' : stars >= 1 ? '不错哦，继续加油！' : '没关系，再玩一次！';
+    beep(stars ? [523, 659, 784, 1047] : [330, 262]);
+    tts(text);
+    $app.innerHTML = `
+      <div class="result">
+        <div class="big">${stars === 3 ? '🏆' : stars ? '😊' : '💪'}</div>
+        <h1>${text}</h1>
+        <div class="stars" style="font-size:3rem">${starsText(stars)}</div>
+        <p style="font-size:1.4rem">配对 ${MATCH_PAIRS} 对，点错 ${w} 次</p>
+        <div class="row">
+          <button class="btn" data-act="levels-cn">返回</button>
+          <button class="btn primary" data-act="match">再来一局</button>
+        </div>
+      </div>`;
   }
 
   function startLevel(subjectKey, levelId) {
@@ -816,7 +907,7 @@
 
   // ---------- 事件 ----------
   $app.addEventListener('click', e => {
-    const t = e.target.closest('[data-act],[data-subject],[data-level],[data-tab],[data-row],.cell,.opt');
+    const t = e.target.closest('[data-act],[data-subject],[data-level],[data-tab],[data-row],.cell,.opt,.mcard');
     if (!t) return;
     if (t.dataset.tab) return renderChart(t.dataset.tab);
     if (t.classList.contains('wcell')) {
@@ -847,6 +938,7 @@
       document.getElementById('chart-note').textContent = tn ? ['第一声', '第二声', '第三声', '第四声'][tn - 1] : '\u00a0';
       return speak(t.dataset.ch, audioKey(t.dataset.py));
     }
+    if (t.classList.contains('mcard')) return onMatch(t);
     if (t.classList.contains('opt')) return onAnswer(t);
     if (t.dataset.level) return startLevel(t.dataset.subject, t.dataset.level);
     if (t.dataset.act === undefined && t.dataset.subject) return renderLevels(t.dataset.subject);
@@ -855,6 +947,7 @@
       case 'home': return renderHome();
       case 'chart': return renderChart('sm');
       case 'words': return renderWords();
+      case 'match': return renderMatch();
       case 'levels-cn': return renderLevels('cn');
       case 'speak': return playPrompt(game.qs[game.i]);
       case 'quit': return renderLevels(game.subjectKey);

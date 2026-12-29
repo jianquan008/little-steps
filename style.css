@@ -77,3 +77,16 @@ h1 { text-align: center; font-size: 2rem; margin: 8px 0; }
 .pic .cap { font-size: 1.1rem; color: #555; margin-top: 6px; }
 /* 识字表、拼音表：上面的显示框固定在顶部，往下翻时一直看得到 */
 .card.sticky { position: sticky; top: 0; z-index: 10; margin-bottom: 12px; }
+/* 识字游戏：字和拼音配对 */
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.match .col { display: flex; flex-direction: column; gap: 10px; }
+.mcard { border: none; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #0002;
+  cursor: pointer; font-family: inherit; padding: 16px 6px; transition: background .2s; }
+.mcard.zi { font-size: 2.2rem; font-family: "KaiTi", "STKaiti", "PingFang SC", serif; }
+.mcard.py { font-size: 1.5rem; font-family: Arial, "PingFang SC", sans-serif; }
+.mcard:active { transform: translateY(3px); box-shadow: 0 1px 0 #0002; }
+.mcard.on { background: #fff3c4; box-shadow: 0 0 0 4px #ffb400; }
+.mcard.ok { background: #c8f7c5; box-shadow: none; }
+.mcard.bad { background: #ffd3d3; animation: shake .3s; }
+.mcard.gone { visibility: hidden; }
+.ent-stars { font-size: .9rem; opacity: .9; }
