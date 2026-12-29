@@ -8,7 +8,21 @@
 
 双击 `index.html`，用浏览器打开就行。电脑、平板、手机都可以用。
 
-在平板上用：把整个文件夹复制过去，用浏览器打开 `index.html`。也可以开启 GitHub Pages，用网址访问。
+也可以跑一个本地服务器，同一个 Wi-Fi 下的平板和手机都能访问：
+
+```bash
+python3 serve.py        # 默认 8801 端口
+```
+
+然后打开 `http://电脑的IP:8801/`。
+
+在 macOS 上让它开机自动运行：把 `com.kb.littlesteps.plist` 放到 `~/Library/LaunchAgents/`，再执行
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.kb.littlesteps.plist
+```
+
+注意 macOS 会保护「下载」「文稿」「桌面」这几个文件夹，launchd 读不了里面的文件，项目要放在这些文件夹之外。
 
 ## 内容
 
@@ -45,6 +59,7 @@
 | `textbook.js` | 识字表（按课次），要补字就改这里 |
 | `pinyin_syllables.js` | 普通话全部带调音节清单，拼读题的干扰项只从这里选 |
 | `make_audio.py` | 生成 `audio/` 里的录音 |
+| `serve.py` | 本地服务器，默认 8801 端口 |
 | `audio/` | 生成好的录音 |
 
 ## 补充识字表
